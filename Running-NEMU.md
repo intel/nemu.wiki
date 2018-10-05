@@ -30,6 +30,7 @@ The Debian cloud (openstack) images do not use EFI so are not able to boot again
 
 These images do not use EFI so are not able to boot against NEMU as it only supports EFI booting.
 
+A workaround is documented in [[NEMU-with-CentOS]]
 
 ## Clear Linux Cloud
 
