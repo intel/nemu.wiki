@@ -1,5 +1,3 @@
-# NEMU with CentOS
-
 You cannot use the CentOS cloud images as they do not support EFI. However you can install into a virtual disk using the Q35 machine type and it's fully working serial port and the stock installer. It's not well documented how to do a serial install but i've figured it out and written instructions below:
 
 To use CentOS download the minimal installer: 
