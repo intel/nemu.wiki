@@ -5,6 +5,7 @@ NEMU is an open source hypervisor specifically built and designed to run modern 
 ## Notes for users
 
 * [[Running-NEMU]]
+* [[NEMU-with-CentOS]]
 
 ## Notes for developers
 
