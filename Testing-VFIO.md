@@ -2,24 +2,25 @@
 
 As the the current CI framework runs in a VM it does not test VFIO passthrough. This document shows how to test it manually using a GPU as an example.
 
-### Find the Bus-Device-Function (BDF), Vendor and Device ID for the GPU device
+
+
+### Determine Segment:Bus:Device.Function, Vendor and Device ID
 
 ```
 $ lspci -nn -D | grep VGA
-```
-
-```
 0000:17:00.0 VGA compatible controller [0300]: NVIDIA Corporation GK107 [GeForce GTX 650] [10de:0fc6] (rev a1)
 ```
 
-### Find the IOMMU group for the GPU device
+
+`0000:17:00.0` is the Segment:Bus:Device.Function
+
+`10de:0fc6` is the Vendor and Device ID
+
+### Find the IOMMU group for the device
 
 ```
 $ BDF="0000:17:00.0"
 $ readlink -e /sys/bus/pci/devices/$BDF/iommu_group
-```
-
-```
 /sys/kernel/iommu_groups/24
 ```
 
@@ -27,22 +28,16 @@ $ readlink -e /sys/bus/pci/devices/$BDF/iommu_group
 
 ```
 $ find /sys/kernel/iommu_groups/ -type l | grep "0000:17.0"
-```
-
-```
 /sys/kernel/iommu_groups/24/devices/0000:17:00.0
 /sys/kernel/iommu_groups/24/devices/0000:17:00.0
 ```
 
-Note: 0000:17:00.0 and 0000:17:00.0 represent the graphics and audio devices associated with the graphics card
+Note: In this case the graphics card is a multifunction device and `0000:17:00.0` and `0000:17:00.0` represent the graphics and audio devices associated with the graphics card
 
-### Determine the Device and Vendor IDs for all the devices in the IOMMU group
+### Determine the Device and Vendor IDs for remaining devices in the IOMMU group
 
 ```
 $ lspci -nn -D | grep "0000:17:00.1"
-```
-
-```
 0000:17:00.1 Audio device [0403]: NVIDIA Corporation GK107 HDMI Audio Controller [10de:0e1b] (rev a1)
 ```
 
@@ -50,20 +45,20 @@ $ lspci -nn -D | grep "0000:17:00.1"
 
 To avoid potential graphics instability on the platform, it is advisable to bind to vfio-pci at boot time rather than after the host system is up.
 
+Note: This is not typically needed for other devices. Other PCI devices can typically be unbound post boot. 
+
 
 ### Grub
 
-Edit `/etc/default/grub` to append the following to `GRUB_CMDLINE_LINUX_DEFAULT`
+1. Edit `/etc/default/grub` to append the following to `GRUB_CMDLINE_LINUX_DEFAULT`
 
 `intel_iommu=on rd.driver.pre=vfio-pci video=vesafb:off,efifb:off`
 
-`intel_iommu=on` enables VT-d.
+- `intel_iommu=on` enables VT-d.
+- `rd.driver.pre=vfio-pci` ensures that the vfio-pci driver is loaded early
+- `video=vesafb:off,efifb:off` disable the EFI/VESA framebuffer
 
-`rd.driver.pre=vfio-pci` ensures that the vfio-pci driver is loaded early
-
-`video=vesafb:off,efifb:off` disable the EFI/VESA framebuffer
-
-Update the grub configuration
+2. Update the grub configuration
 
 ```
 sudo update-grub
@@ -114,9 +109,10 @@ sudo reboot
 
 ### Check vfio-pci binding
 
-After the host has rebooted check that the vfio-pci driver is bound to the device
+1. After the host has rebooted check that the vfio-pci driver is bound to the device
 
 ```
+$ lspci -vvv -s 17:00.0
 17:00.0 VGA compatible controller: NVIDIA Corporation GK107 [GeForce GTX 650] (rev a1) (prog-if 00 [VGA controller])
         Subsystem: eVga.com. Corp. GK107 [GeForce GTX 650]
         Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
@@ -133,6 +129,7 @@ After the host has rebooted check that the vfio-pci driver is bound to the devic
         Kernel driver in use: vfio-pci
         Kernel modules: nvidiafb, nouveau
 
+$ lspci -vvv -s 17:00.1
 17:00.1 Audio device: NVIDIA Corporation GK107 HDMI Audio Controller (rev a1)
         Subsystem: eVga.com. Corp. GK107 HDMI Audio Controller
         Control: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
@@ -147,10 +144,10 @@ After the host has rebooted check that the vfio-pci driver is bound to the devic
 ```
 
 
-### Launch NEMU with the graphics device passed in
+### Launch NEMU with the device passed in
 
 ```
-qemu-system-x86_64 \
+$ qemu-system-x86_64 \
      -bios ovmf.fd.virt \
      -nographic \
      -nodefaults \
@@ -167,15 +164,13 @@ qemu-system-x86_64 \
      -device vfio-pci,host=17:00.0 
 ```
 
-Note: `-device vfio-pci,host=17:00.0`
+Note: `-device vfio-pci,host=17:00.0`. So we pass in just the graphics device. Not all other devices or functions in the IOMMU group.
 
-### Verify that the device is visible in the VM
-
-```
-lspci -v
-```
+### Verify that the device is visible and available in the VM
 
 ```
+$ lspci -v
+...
 00:04.0 VGA compatible controller: NVIDIA Corporation GK107 [GeForce GTX 650] (rev a1) (prog-if 00 [VGA controller])
         Subsystem: eVga.com. Corp. Device 2652
         Physical Slot: 4
@@ -197,9 +192,6 @@ lspci -v
 
 ```
 $ cat /proc/interrupts
-```
-
-```
            CPU0       CPU1       CPU2       CPU3
   1:          0          0          0          0   IO-APIC  17-fasteoi   ACPI:Ged
   2:          0          0          0          0   IO-APIC  19-fasteoi   ACPI:Ged
@@ -212,9 +204,7 @@ $ cat /proc/interrupts
 
 ```
 $ ls /dev/dri/*
-```
 
-```
 /dev/dri/card0  /dev/dri/renderD128
 
 /dev/dri/by-path:
