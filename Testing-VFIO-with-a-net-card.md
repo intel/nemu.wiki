@@ -2,7 +2,7 @@
 
 This document shows how to test VFIO passthrough manually using NIC as example.
 
-## Need for host
+### Setup in host
 1. Edit grub to enable ```intel_iommu=on```
 2. Host kernel needs setup following config.
 ```
@@ -12,14 +12,14 @@ CONFIG_VFIO_PCI=m
 ```
 3. Install vfio by ```sudo modprobe vfio-pci```
 
-## Determine the Segment:Bus:Device.Function, Vendor and Device ID
+### Determine the Segment:Bus:Device.Function, Vendor and Device ID
 ```
 $ lspci -nn -D |grep Ethernet 
 0000:00:19.0 Ethernet controller [0200]: Intel Corporation Ethernet Connection I217-LM [8086:153a] (rev 04)
 $ lspci -n -s 00:19.0
 00:19.0 0200: 8086:153a (rev 04)
 ```
-## Steps in host
+
 ### Bind to vfio-pci
 ```
 $ echo 8086 153a | sudo tee /sys/bus/pci/drivers/vfio-pci/new_id
@@ -41,7 +41,8 @@ $ ls /dev/vfio
         Capabilities: [e0] PCI Advanced Features
         Kernel driver in use: e1000e
         Kernel modules: e1000e
-
+```
+```
 dmesg
 
 root@clr-19bebbac82a145bb8c96500c89dbfd8a ~ # qemu-system-x86_64: PCI: Bug - unimplemented PCI INTx routing (pci-lite-host)
