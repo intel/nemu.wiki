@@ -78,5 +78,32 @@ qemu-system-x86_64: PCI: Bug - unimplemented PCI INTx routing (pci-lite-host)
 [   63.834658] e1000e 0000:00:03.0 ens3: 10/100 speed: disabling TSO
 [   63.834812] IPv6: ADDRCONF(NETDEV_CHANGE): ens3: link becomes ready
 ```
+### Check the network
+```
+root@clr-19bebbac82a145bb8c96500c89dbfd8a ~ # ifconfig
+ens3      Link encap:Ethernet  HWaddr 98:90:96:C0:E6:6C
+          inet addr:10.238.145.45  Bcast:10.238.145.255  Mask:255.255.254.0
+          inet6 addr: fe80::9a90:96ff:fec0:e66c/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:221 errors:0 dropped:3 overruns:0 frame:0
+          TX packets:84 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:120062 (117.2 Kb)  TX bytes:9392 (9.1 Kb)
+          Memory:90020000-90040000
+
+lo        Link encap:Local Loopback
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:0 (0.0 b)  TX bytes:0 (0.0 b)
+
+root@clr-19bebbac82a145bb8c96500c89dbfd8a ~ # ping 10.238.156.121
+PING 10.238.156.121 (10.238.156.121) 56(84) bytes of data.
+64 bytes from 10.238.156.121: icmp_seq=1 ttl=61 time=1.04 ms
+64 bytes from 10.238.156.121: icmp_seq=2 ttl=61 time=0.966 ms
+```
 
 
