@@ -10,4 +10,4 @@ NEMU is an open source hypervisor specifically built and designed to run modern 
 ## Notes for developers
 
 * [[Testing-OVMF-changes]]
-* [[Testing-VFIO]]
+* [[Testing-VFIO-with-GPU]]
