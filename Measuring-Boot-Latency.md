@@ -12,7 +12,7 @@ When starting a QEMU VM, we're generally interested about how long it takes befo
 
 Overall `tQEMU` + `tFW` + `tKernel` gives us the boot to user space latency.
 
-## Boot time measurement methodology
+## Methodology
 
 There are many ways to measure boot time with QEMU, but here we're using a very simple one.
 
@@ -72,10 +72,37 @@ index 5e13c544bbf4..468e60bf8098 100644
                 if (!ret)
 ```
 
+And build your kernel
+
+```
+# cd linux-4.18
+# wget https://gist.github.com/sameo/dbbe3ad34a128a721cad5305c6aab307 -O .config
+# make oldconfig
+# make bzImage -j`nproc`
+```
+
 ### Measurements
 
-#### QEMU boot time (`tQEMU`)
+We will use a script to run a number of VM startup iterations:
 
-#### Firmware boot time (`tFW`)
+```
+# wget https://gist.github.com/sameo/f9409091fc09c76858d20e0168dbc6f7 -O nemu-boot-loop.sh
+```
 
-#### Kernel boot time (`tKernel`)
+
+
+#### QEMU boot time (`tQEMU`) for **1000 iterations**
+
+```
+time ./nemu-boot-loop.sh --iterations=1000 --exit=0xf5 --firmware=~/qboot/bios.bin --binary=~/build-x86_64_virt/x86_64_virt-softmmu/qemu-system-x86_64_virt --kernel=~/linux-4.18/arch/x86/boot/bzImage
+```
+
+#### QEMU + firmware boot time (`tQEMU` + `tFW`) for **1000 iterations**
+```
+time ./nemu-boot-loop.sh --iterations=1000 --exit=0xf4 --firmware=~/qboot/bios.bin --binary=~/build-x86_64_virt/x86_64_virt-softmmu/qemu-system-x86_64_virt --kernel=~/linux-4.18/arch/x86/boot/bzImage
+```
+
+#### QEMU + firmware + kernel boot time (`tQEMU` + `tFW` + `tKernel`) for **100 iterations**
+```
+time ./nemu-boot-loop.sh --iterations=100 --exit=0xf6 --firmware=~/qboot/bios.bin --binary=~/build-x86_64_virt/x86_64_virt-softmmu/qemu-system-x86_64_virt --kernel=~/linux-4.18/arch/x86/boot/bzImage
+```
