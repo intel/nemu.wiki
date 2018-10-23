@@ -71,3 +71,11 @@ index 5e13c544bbf4..468e60bf8098 100644
                 ret = run_init_process(ramdisk_execute_command);
                 if (!ret)
 ```
+
+### Measurements
+
+#### QEMU boot time (`tQEMU`)
+
+#### Firmware boot time (`tFW`)
+
+#### Kernel boot time (`tKernel`)
