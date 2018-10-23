@@ -43,11 +43,31 @@ We use the `topic/virt-x86` NEMU branch to build our QEMU binary with support fo
 [qboot](https://github.com/bonzini/qboot) is a minimal x86 firmware that can boot a Linux kernel. We have added support for the `virt` machine type to it, please run the following commands to build a `virt` enabled `qboot` binary:
 
 ```bash
-# git clone https://github.com/rbradford/qboot
+# git clone https://github.com/sameo/qboot
 # cd qboot
-# git branch --track virt-x86 origin/virt-x86
-# git checkout virt-x86
-# make
+# git branch --track virt-benchmarks origin/topic/virt-benchmarks
+# git checkout virt-benchmarks
+# BENCHMARK_HACK=1 make
 ```
 
+You will now have a `qboot/bios.bin` binary that you can use as your VM firmware
+
 ### Linux
+
+Apply the following patch to a 4.18 kernel:
+
+```patch
+diff --git a/init/main.c b/init/main.c
+index 5e13c544bbf4..468e60bf8098 100644
+--- a/init/main.c
++++ b/init/main.c
+@@ -1070,6 +1070,8 @@ static int __ref kernel_init(void *unused)
+ 
+        rcu_end_inkernel_boot();
+ 
++       outb(2, 0xf6);
++
+        if (ramdisk_execute_command) {
+                ret = run_init_process(ramdisk_execute_command);
+                if (!ret)
+```
