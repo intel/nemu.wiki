@@ -11,7 +11,7 @@ Here is a quick overview of the different components involved in the CPU hotplug
 - The __guest OS__ relies on the ACPI tables, and particularly the DSDT one, to evaluate the ACPI method associated with the event received. At some point, this method will notify the guest OS itself to trigger the appropriate driver handling the CPU hotplug internally. The method is __CSCN__, which is used by the hypervisor as the mechanism to notify the guest OS.
 - A lot of back and forth between the guest OS and the hypervisor through the range of I/O ports defined through the ACPI tables. The goal for the hypervisor being to provide the information about the CPU status, and for the guest OS being to signal the hypervisor about the status of the _hotplug_ operation.
 
-![cpu-hotplug-overview](cpu-hotplug-overview.png)
+![cpu-hotplug-overview](pictures/cpu-hotplug-overview.png)
 
 ## Range of I/O ports
 A range of I/O ports is a convenient way for the hypervisor to establish some communication with the guest OS. By creating those regions and the ACPI methods accessing them, the hypervisor defines the expected memory accesses the guest OS will perform when evaluating one of those ACPI methods.
