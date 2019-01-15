@@ -24,13 +24,30 @@ mcopy -oi /tmp/seed.img tools/CI/cloud-init/ubuntu/meta-data ::
 
 ## Debian Cloud
 
-The Debian cloud (openstack) images do not use EFI so are not able to boot against NEMU as it only supports EFI booting.
+The Debian cloud (openstack) images have not been tested with NEMU. But it should be possible to follow the instructions below for Red Hat distributions (using Seabios)
 
 ## Fedora "Cloud-Base"/CentOS "GenericCloud"/RHEL "guest"
 
-These images do not use EFI so are not able to boot against NEMU as it only supports EFI booting.
+Tested with [CentOS-7-x86_64-GenericCloud-1809.qcow2](http://cloud.centos.org/centos/7/images/CentOS-7-x86_64-GenericCloud-1809.qcow2.xz)
 
-A workaround is documented in [[NEMU-with-CentOS]]
+Use our Seabios port to the virt machine type:
+
+```
+git clone https://github.com/rbradford/seabios
+cd seabios
+git checkout virt-x86
+cp virt-x86.config .config
+make
+```
+
+And use the same cloud-init as Ubuntu:
+
+```
+dd if=/dev/zero of=/tmp/seed.img count=16 bs=1M
+mkfs.vfat /tmp/seed.img  -n cidata
+mcopy -oi /tmp/seed.img tools/CI/cloud-init/ubuntu/user-data ::
+mcopy -oi /tmp/seed.img tools/CI/cloud-init/ubuntu/meta-data ::
+```
 
 ## Clear Linux Cloud
 
