@@ -38,6 +38,7 @@ cd seabios
 git checkout virt-x86
 cp virt-x86.config .config
 make
+cp out/bios.bin $HOME/workloads/seabios.bin
 ```
 
 And use the same cloud-init as Ubuntu:
